@@ -4,12 +4,12 @@
 
 namespace csah::diagnostics
 {
-    // renderDocCapture is CSAH.toml's [Diagnostics] RenderDocCapture; the
-    // backend also needs RobCo PALM's Developer wheel, read from PALM.toml
-    // beside CSAH's settings directory.
-    void initializeDeveloperCapture(bool renderDocCapture, const std::filesystem::path& settingsDirectory) noexcept;
-    void registerDeveloperCapture() noexcept;
-    // Existing settings-worker service; consumes only explicit wheel requests.
+    // renderDocCapture is CSAH.toml's [Diagnostics] RenderDocCapture.
+    void initializeDeveloperCapture(bool renderDocCapture) noexcept;
+    // Mods Config's Capture Lighting Data, on the game's main thread: asks the settings worker
+    // for one capture. False when the backend did not load at startup.
+    [[nodiscard]] bool requestDeveloperCapture() noexcept;
+    // Existing settings-worker service; consumes only explicit Mods Config requests.
     // settingsPath (CSAH.toml) is saved beside each capture.
     void serviceDeveloperCapture(const wchar_t* settingsPath) noexcept;
     // Opt-in startup only, before installing the game's D3D creation hook.

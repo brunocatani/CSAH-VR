@@ -2,9 +2,6 @@
 #include "diagnostics/RenderDocCapture.h"
 #include "support/Logger.h"
 #include "../../extern/RenderDoc/renderdoc_app.h"
-#include <RobCoPALM/Client.h>
-#include <RobCoPALM/Developer.h>
-#include <RPS/Settings/Store.h>
 
 #include <array>
 #include <filesystem>
@@ -27,8 +24,7 @@ namespace csah::diagnostics
             std::uint32_t previousCaptureCount{};
             bool awaitingCompletion{};
             std::uint64_t requestSequence{};
-            std::atomic_bool wheelRequest{};
-            palm::api::developer::Handle wheelAction{};
+            std::atomic_bool captureRequest{};
 
             ~CaptureState()
             {
@@ -43,18 +39,12 @@ namespace csah::diagnostics
         }
     }
 
-    void initializeDeveloperCapture(const bool renderDocCapture, const std::filesystem::path& settingsDirectory) noexcept
+    void initializeDeveloperCapture(const bool renderDocCapture) noexcept
     {
         try {
-            // RenderDoc disables NVAPI, so Streamline then rejects DLSS/DLAA.
-            // The backend therefore needs its own off-by-default switch: PALM
-            // Developer mode alone must never cost the player DLAA.
-            if(!renderDocCapture || settingsDirectory.empty())return;
-            // Only reads PALM.toml; PALM alone organizes and writes it.
-            RPS::Settings::Store palm({settingsDirectory.parent_path()/L"RobCo_PALM","RobCo PALM","PALM.toml",{},{},{}},
-                {{"Developer","Enabled","","",RPS::Settings::Group::Player,RPS::Settings::ValueType::Boolean,"false"}});
-            palm.load(false);
-            if(const auto* developer=palm.find("Developer","Enabled");!developer || developer->value!="true")return;
+            // RenderDoc disables NVAPI, so Streamline then rejects DLSS/DLAA:
+            // the backend loads only with its own off-by-default switch.
+            if(!renderDocCapture)return;
             std::array<wchar_t,1024> programFiles{};
             const auto count=GetEnvironmentVariableW(L"ProgramFiles",programFiles.data(),static_cast<DWORD>(programFiles.size()));
             if(!count || count>=programFiles.size()) {logging::warn("Developer GPU capture could not resolve the installed Program Files directory.");return;}
@@ -63,26 +53,16 @@ namespace csah::diagnostics
         }catch(...){logging::warn("Developer GPU capture initialization failed.");}
     }
 
-    void registerDeveloperCapture() noexcept
+    bool requestDeveloperCapture() noexcept
     {
-        try {
-            auto& capture=state();if(capture.wheelAction || !capture.api)return;
-            const auto module=GetModuleHandleW(palm::api::kModuleName);
-            const auto query=module?reinterpret_cast<palm::api::QueryInterfaceV1>(GetProcAddress(module,palm::api::kQueryExportName)):nullptr;
-            const palm::api::developer::Api* api{};
-            if(palm::api::acquire(query,api)!=palm::api::Result::Ok || !api->enabled())return;
-            palm::api::developer::Action action;
-            strcpy_s(action.id,"csah.lighting.gpu");strcpy_s(action.label,"CSAH: Capture lighting data");
-            action.invoke=[](void*) noexcept {state().wheelRequest.store(true,std::memory_order_release);};
-            const auto result=api->registerAction(&action,&capture.wheelAction);
-            if(result==palm::api::Result::Ok)logging::info("CSAH lighting GPU data capture registered in PALM's Developer wheel.");
-            else logging::warn("CSAH Developer action registration rejected ({}); existing actions preserved. If full, ask which action may be removed.",static_cast<unsigned>(result));
-        }catch(...){logging::warn("CSAH Developer action registration failed.");}
+        if(!state().api)return false;
+        state().captureRequest.store(true,std::memory_order_release);
+        return true;
     }
 
     void serviceDeveloperCapture(const wchar_t* settingsPath) noexcept
     {
-        if(state().wheelRequest.exchange(false,std::memory_order_acq_rel))
+        if(state().captureRequest.exchange(false,std::memory_order_acq_rel))
             (void)requestRenderDocCapture(L"F:/fo4dev/misc/CSAH-lighting-captures",settingsPath);
     }
 
@@ -112,7 +92,7 @@ namespace csah::diagnostics
             api->SetCaptureKeys(nullptr, 0);
             api->SetFocusToggleKeys(nullptr, 0);
             api->MaskOverlayBits(0, 0);
-            logging::warn("RenderDoc capture backend loaded by CSAH.toml [Diagnostics] RenderDocCapture = true with PALM Developer mode; RenderDoc disables NVAPI, so DLAA/DLSS stay unavailable this session. Set RenderDocCapture = false and restart to unload it.");
+            logging::warn("RenderDoc capture backend loaded by CSAH.toml [Diagnostics] RenderDocCapture = true; RenderDoc disables NVAPI, so DLAA/DLSS stay unavailable this session. Set RenderDocCapture = false and restart to unload it.");
             return true;
         } catch (...) {
             logging::warn("GPU data capture startup could not load the configured backend.");

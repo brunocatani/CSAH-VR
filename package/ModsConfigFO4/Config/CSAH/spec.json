@@ -2170,64 +2170,6 @@
                   "help": "Prevents a peripheral Sun query from forcing the shared glare visibility to fully occluded while another completed query still has valid coverage.",
                   "default": true,
                   "storage": { "path": ["VanillaFixes", "VrSunOcclusion"] }
-                },
-                {
-                  "type": "switcher",
-                  "valueType": "bool",
-                  "id": "stereo-sharing-measurement",
-                  "text": "Measure Stereo Sharing (No Culling)",
-                  "help": "Read-only measurements; both eyes still render normally. Requires tracked ambient lighting (Linear Lighting or Skylighting). Logs per-surface buffer agreement, sampled native material draw costs, and GPU spans to CSAH.log. Ordinary class includes untagged pixels; timings cover whole native draw calls, not isolated right-eye shading. Adds diagnostic GPU work while enabled; turn off after the comparison. Leave GPU Performance Profiling Off to isolate these timings.",
-                  "default": false,
-                  "storage": { "path": ["Diagnostics", "MeasureStereoSharing"] }
-                },
-                {
-                  "type": "dropdown",
-                  "valueType": "int",
-                  "id": "gpu-profiling-mode",
-                  "text": "GPU Performance Profiling",
-                  "help": "Writes continuous image-neutral GPU and CPU submission timings for the selected expensive feature group. Off disables timing collection, including startup captures.",
-                  "default": 0,
-                  "valueOptions": {
-                    "options": [
-                      { "value": 0, "text": "Off" },
-                      { "value": 1, "text": "Contact Shadows" },
-                      { "value": 2, "text": "Skylighting" },
-                      { "value": 3, "text": "Contact + Skylighting" },
-                      { "value": 4, "text": "IBL + Upscaling" },
-                      { "value": 16, "text": "Screen Space GI" },
-                      { "value": 23, "text": "All Profiled Features" }
-                    ]
-                  },
-                  "storage": { "path": ["Diagnostics", "GpuProfilingMode"] }
-                },
-                {
-                  "type": "dropdown",
-                  "valueType": "int",
-                  "id": "directional-diagnostic",
-                  "text": "Exclusive Lighting Diagnostic",
-                  "help": "Exclusive test view. Modes 1-11 retain the directional-light ownership tests. Modes 12 and 13 expose the packed DFComposite direct-diffuse or direct-specular buffer. Modes 14 and 15 use the exact four live reflection-composite permutations to publish their already-computed native SSR or uncorrected stock-cubemap value, without fallback or material modulation. Fallout's required shared material producer graph remains active, unrelated DFComposite contracts render black, and CSAH presentation features are suppressed. Saved feature settings are preserved. This choice is also available before launch under [Diagnostics] in CSAH.toml.",
-                  "default": 0,
-                  "valueOptions": {
-                    "options": [
-                      { "value": 0, "text": "Off" },
-                      { "value": 1, "text": "Native N dot L (Red)" },
-                      { "value": 2, "text": "N dot V (Green)" },
-                      { "value": 3, "text": "Shadow Visibility (Blue)" },
-                      { "value": 4, "text": "Supplied Light Vector (RGB)" },
-                      { "value": 5, "text": "View Light Vector (RGB)" },
-                      { "value": 6, "text": "Corrected N dot L (Red)" },
-                      { "value": 7, "text": "Coverage Without Depth (RGB)" },
-                      { "value": 8, "text": "Coverage Full Raster (RGB)" },
-                      { "value": 9, "text": "Synthetic DFLight Coverage (RGB)" },
-                      { "value": 10, "text": "Synthetic Composite Coverage (RGB)" },
-                      { "value": 11, "text": "Final HDR Output (RGB)" },
-                      { "value": 12, "text": "Direct Diffuse Only" },
-                      { "value": 13, "text": "Direct Specular Only" },
-                      { "value": 14, "text": "Native SSR Only" },
-                      { "value": 15, "text": "Vanilla Cubemap Only" }
-                    ]
-                  },
-                  "storage": { "path": ["Diagnostics", "DirectionalLightingMode"] }
                 }
               ]
             }
@@ -2411,16 +2353,110 @@
                   "text": "Hard Reset On Load",
                   "default": true,
                   "storage": { "path": ["DLAA", "HardResetOnLoad"] }
-                },
-                {
-                  "type": "switcher",
-                  "valueType": "bool",
-                  "id": "verbose-diagnostics",
-                  "text": "Verbose Diagnostics",
-                  "default": false,
-                  "storage": { "path": ["DLAA", "VerboseDiagnostics"] }
                 }
               ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "developer",
+      "pageDisplayName": "Developer",
+      "help": "CSAH's developer options: GPU captures, measurements, profiling and diagnostic views. Leave them off for normal play.",
+      "content": [
+        {
+          "type": "section",
+          "text": "Lighting capture",
+          "content": [
+            {
+              "type": "switcher",
+              "valueType": "bool",
+              "id": "renderdoc-capture",
+              "text": "RenderDoc Capture",
+              "help": "Loads the installed RenderDoc at the next start, for Capture Lighting Data. RenderDoc turns off NVAPI, so DLAA and DLSS are unavailable while it is on.",
+              "default": false,
+              "applies": "restart",
+              "storage": { "path": ["Diagnostics", "RenderDocCapture"] }
+            },
+            {
+              "type": "button",
+              "text": "Capture Lighting Data",
+              "help": "Captures the next frame's lighting GPU data with RenderDoc, with CSAH.toml beside it. Needs RenderDoc Capture on since the game started.",
+              "buttonText": "Capture",
+              "action": { "type": "CallNativeFunction", "function": "captureLightingData" }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "text": "Diagnostics",
+          "content": [
+            {
+              "type": "switcher",
+              "valueType": "bool",
+              "id": "stereo-sharing-measurement",
+              "text": "Measure Stereo Sharing (No Culling)",
+              "help": "Read-only measurements; both eyes still render normally. Requires tracked ambient lighting (Linear Lighting or Skylighting). Logs per-surface buffer agreement, sampled native material draw costs, and GPU spans to CSAH.log. Ordinary class includes untagged pixels; timings cover whole native draw calls, not isolated right-eye shading. Adds diagnostic GPU work while enabled; turn off after the comparison. Leave GPU Performance Profiling Off to isolate these timings.",
+              "default": false,
+              "storage": { "path": ["Diagnostics", "MeasureStereoSharing"] }
+            },
+            {
+              "type": "dropdown",
+              "valueType": "int",
+              "id": "gpu-profiling-mode",
+              "text": "GPU Performance Profiling",
+              "help": "Writes continuous image-neutral GPU and CPU submission timings for the selected expensive feature group. Off disables timing collection, including startup captures.",
+              "default": 0,
+              "valueOptions": {
+                "options": [
+                  { "value": 0, "text": "Off" },
+                  { "value": 1, "text": "Contact Shadows" },
+                  { "value": 2, "text": "Skylighting" },
+                  { "value": 3, "text": "Contact + Skylighting" },
+                  { "value": 4, "text": "IBL + Upscaling" },
+                  { "value": 16, "text": "Screen Space GI" },
+                  { "value": 23, "text": "All Profiled Features" }
+                ]
+              },
+              "storage": { "path": ["Diagnostics", "GpuProfilingMode"] }
+            },
+            {
+              "type": "dropdown",
+              "valueType": "int",
+              "id": "directional-diagnostic",
+              "text": "Exclusive Lighting Diagnostic",
+              "help": "Exclusive test view. Modes 1-11 retain the directional-light ownership tests. Modes 12 and 13 expose the packed DFComposite direct-diffuse or direct-specular buffer. Modes 14 and 15 use the exact four live reflection-composite permutations to publish their already-computed native SSR or uncorrected stock-cubemap value, without fallback or material modulation. Fallout's required shared material producer graph remains active, unrelated DFComposite contracts render black, and CSAH presentation features are suppressed. Saved feature settings are preserved. This choice is also available before launch under [Diagnostics] in CSAH.toml.",
+              "default": 0,
+              "valueOptions": {
+                "options": [
+                  { "value": 0, "text": "Off" },
+                  { "value": 1, "text": "Native N dot L (Red)" },
+                  { "value": 2, "text": "N dot V (Green)" },
+                  { "value": 3, "text": "Shadow Visibility (Blue)" },
+                  { "value": 4, "text": "Supplied Light Vector (RGB)" },
+                  { "value": 5, "text": "View Light Vector (RGB)" },
+                  { "value": 6, "text": "Corrected N dot L (Red)" },
+                  { "value": 7, "text": "Coverage Without Depth (RGB)" },
+                  { "value": 8, "text": "Coverage Full Raster (RGB)" },
+                  { "value": 9, "text": "Synthetic DFLight Coverage (RGB)" },
+                  { "value": 10, "text": "Synthetic Composite Coverage (RGB)" },
+                  { "value": 11, "text": "Final HDR Output (RGB)" },
+                  { "value": 12, "text": "Direct Diffuse Only" },
+                  { "value": 13, "text": "Direct Specular Only" },
+                  { "value": 14, "text": "Native SSR Only" },
+                  { "value": 15, "text": "Vanilla Cubemap Only" }
+                ]
+              },
+              "storage": { "path": ["Diagnostics", "DirectionalLightingMode"] }
+            },
+            {
+              "type": "switcher",
+              "valueType": "bool",
+              "id": "verbose-diagnostics",
+              "text": "Verbose Diagnostics",
+              "default": false,
+              "storage": { "path": ["DLAA", "VerboseDiagnostics"] }
             }
           ]
         }

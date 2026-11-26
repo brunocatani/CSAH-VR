@@ -479,7 +479,7 @@ namespace csah::settings_file
                 "disables timing collection, including startup captures. Choices: 0 Off, 1 Contact Shadows, 2 Skylighting, 3\n"
                 "Contact + Skylighting, 4 IBL + Upscaling, 16 Screen Space GI, 23 All Profiled Features."),
             option("Diagnostics", "RenderDocCapture", "25. Diagnostics (leave off for normal play)", ValueType::Boolean, "false",
-                "Loads RenderDoc for PALM Developer wheel captures. Restart required. RenderDoc disables NVAPI, so DLAA/DLSS\n"
+                "Loads RenderDoc for Capture Lighting Data on the Developer page in Mods Config FO4 VR. Restart required. RenderDoc disables NVAPI, so DLAA/DLSS\n"
                 "are unavailable while it is on."),
             option("Diagnostics", "MeasureStereoSharing", "25. Diagnostics (leave off for normal play)", ValueType::Boolean, "false",
                 "Read-only measurements; both eyes still render normally. Requires tracked ambient lighting (Linear Lighting\n"

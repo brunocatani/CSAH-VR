@@ -117,7 +117,6 @@ namespace
             break;
         case F4SE::MessagingInterface::kPostPostLoad:
         {
-            csah::diagnostics::registerDeveloperCapture();
             csah::compat::inventory_3d_fix::apply();
             const auto d3d = csah::render::d3d11HookSnapshot();
             const auto dlaa = csah::dlaa::Runtime::get().snapshot();
@@ -489,8 +488,7 @@ extern "C" __declspec(dllexport) bool F4SEAPI F4SEPlugin_Load(
                 "Vanilla Fixes engine-gate contract was rejected; shader fixes remain available, but engine-gate ownership stays fail-closed.");
         }
         csah::diagnostics::initializeDeveloperCapture(
-            settingsFile.current().boolean("Diagnostics", "RenderDocCapture", false),
-            settingsFile.path().parent_path());
+            settingsFile.current().boolean("Diagnostics", "RenderDocCapture", false));
         if (!csah::render::installEarlyD3D11Hooks()) {
             csah::logging::warn(
                 "Verified D3D11 bootstrap was not installed; plugin remains loaded but all rendering stays vanilla.");

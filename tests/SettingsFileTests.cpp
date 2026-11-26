@@ -38,9 +38,7 @@ namespace
     }
 
     // Options deliberately not on the page.
-    // RenderDocCapture loads RenderDoc for RobCo PALM's Developer wheel and
-    // disables DLAA/DLSS; it stays a CSAH.toml edit for developers.
-    constexpr std::array<std::string_view, 1> kLeftOut{ "Diagnostics.RenderDocCapture" };
+    constexpr std::array<std::string_view, 0> kLeftOut{};
 
     constexpr std::array<std::string_view, 5> kSettingTypes{ "switcher", "slider", "stepper", "dropdown", "textinput" };
 

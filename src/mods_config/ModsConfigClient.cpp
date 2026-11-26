@@ -1,5 +1,6 @@
 #include "mods_config/ModsConfigClient.h"
 
+#include "diagnostics/RenderDocCapture.h"
 #include "mods_config/ModsConfigFO4Api.h"
 #include "settings/SettingsFile.h"
 #include "settings/SharedSettingsRuntime.h"
@@ -15,6 +16,8 @@ namespace csah::mods_config_client
     namespace
     {
         using ::mods_config::api::Change;
+        using ::mods_config::api::FunctionResult;
+        using ::mods_config::api::Params;
         using ::mods_config::api::MenuEventType;
         using ::mods_config::api::ModsConfigFO4Client;
         using ::mods_config::api::Saved;
@@ -84,6 +87,15 @@ namespace csah::mods_config_client
         // so it ignores the message; without a listener F4SE logs a failed
         // dispatch.
         void onModsConfigMessage(F4SE::MessagingInterface::Message*) {}
+
+        // The Developer page's Capture Lighting Data: one RenderDoc capture of the next frame.
+        FunctionResult captureLightingData(const Params&)
+        {
+            if (!diagnostics::requestDeveloperCapture())
+                return { false, "Turn on RenderDoc Capture, save, and restart the game first." };
+            logging::info("Mods Config asked for a lighting GPU data capture.");
+            return { true, {} };
+        }
     }
 
     void connect() noexcept
@@ -94,6 +106,7 @@ namespace csah::mods_config_client
             client.subscribeToChanges(&onChange);
             client.subscribeToSaves(&onSaved);
             client.subscribeToMenuEvents(&onMenuEvent);
+            client.addFunction("captureLightingData", &captureLightingData);
             if (const auto* messaging = F4SE::GetMessagingInterface())
                 (void)messaging->RegisterListener(&onModsConfigMessage, ::mods_config::api::MODS_CONFIG_FO4_F4SE_NAME);
             if (const int error = client.connect(kModName); error != 0)
