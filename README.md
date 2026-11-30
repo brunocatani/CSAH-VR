@@ -4,9 +4,9 @@ An experimental rendering mod for **Fallout 4 VR**, bringing Community Shaders l
 
 This is a Fallout 4 VR implementation with stereo rendering support. Feature coverage and visual results vary; it does not include every feature from Skyrim Community Shaders or Open Shaders.
 
-**[Download CSAH VR 0.0.6 Alpha — installable mod ZIP](https://github.com/brunocatani/CSAH-VR/releases/download/v0.0.6-alpha/CSAH-VR-0.0.6-Alpha.zip)**
+**[Download the latest CSAH VR release — installable mod ZIP](https://github.com/brunocatani/CSAH-VR/releases/latest)**
 
-[All releases](https://github.com/brunocatani/CSAH-VR/releases) · [Report an issue](https://github.com/brunocatani/CSAH-VR/issues) · [GPL-3.0 license](LICENSE)
+[All releases](https://github.com/brunocatani/CSAH-VR/releases) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/brunocatani/CSAH-VR/issues) · [GPL-3.0 license](LICENSE)
 
 ## Features
 
@@ -28,9 +28,6 @@ The included features are listed individually below. Incomplete or unconfirmed e
 - **Authored PBR Materials** — Supports content-mod manifests pairing base-colour textures with roughness, metalness, ambient-occlusion, and specular data. Textures stream when encountered; authored content still requires visual testing. See the material format below.
 - **Complex Metal Response** — Enables complex-material environment response when suitable assets and IBL data are available. A visible result remains unconfirmed with ordinary texture replacements.
 - **Complex Parallax** — Adds surface depth to assets authored for the complex-material texture contract, with quality, depth, grazing-angle, and distance-fade controls.
-- **Wrapped Grass Lighting — Not working.** Disabled by default in the plugin and the automatically created settings file.
-- **Hair Specular — Not working.** Disabled by default in the plugin and the automatically created settings file.
-- **Subsurface Scattering — Not working.** Disabled by default in the plugin and the automatically created settings file.
 - **Basic Wetness** — Applies a manually selected wet appearance through diffuse darkening, specular response, and roughness. Material coverage is experimental; this is not a complete weather-driven wetness system.
 
 ### PBR model controls
@@ -77,7 +74,7 @@ The included features are listed individually below. Incomplete or unconfirmed e
 - **Image Space Modifiers** — Enables native image-space modifier processing through the renderer-fix controls.
 - **Stereo SAO** — Provides the stereo-aware screen-space ambient-occlusion path. It runs while this option is on and Screen Space GI, which replaces it, is off.
 - **Stable Screen-Space Reflections** — Uses per-eye reflection traversal, geometric reflection rays, shared scene-radiance retention, and corrected cubemap fallback. Water uses separate shaders and is unaffected by this control.
-- **Native Screen-Space Material Pipeline** — Controls Bethesda's shared skin-scattering and reflection image-space pipeline. This can affect SSR and dynamic cubemap capture; the separate Subsurface Scattering feature controls isolated skin diffusion.
+- **Native Screen-Space Material Pipeline** — Controls Bethesda's shared skin-scattering and reflection image-space pipeline. This can affect SSR and dynamic cubemap capture.
 - **VR Lens Flare** — Enables the native lens-flare path through the VR renderer fixes.
 - **Focus Shadows** — Enables the integrated native focus-shadow path.
 - **Stable Stereo Sun Occlusion** — Keeps a peripheral Sun visibility query from discarding valid visibility reported by another completed query.
