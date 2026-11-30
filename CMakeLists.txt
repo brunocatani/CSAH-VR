@@ -2688,8 +2688,12 @@ add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
     "${ROOT_DIR}/package/F4SE/Plugins"
   COMMAND "${CMAKE_COMMAND}" -E make_directory
     "${ROOT_DIR}/package/F4SE/Plugins/Streamline"
-  COMMAND "${CMAKE_COMMAND}" -E make_directory
+  # NVIDIA's license files ship with its DLLs. The folder is named third-party because the
+  # release package keeps such a folder whole and drops license files anywhere else.
+  COMMAND "${CMAKE_COMMAND}" -E remove_directory
     "${ROOT_DIR}/package/F4SE/Plugins/Streamline/Licenses"
+  COMMAND "${CMAKE_COMMAND}" -E make_directory
+    "${ROOT_DIR}/package/F4SE/Plugins/Streamline/third-party"
   COMMAND "${CMAKE_COMMAND}" -E copy
     "$<TARGET_FILE:${PROJECT_NAME}>"
     "${ROOT_DIR}/package/F4SE/Plugins/"
@@ -2701,7 +2705,7 @@ add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
     "${ROOT_DIR}/package/F4SE/Plugins/Streamline/"
   COMMAND "${CMAKE_COMMAND}" -E copy_if_different
     ${STREAMLINE_LICENSE_FILES}
-    "${ROOT_DIR}/package/F4SE/Plugins/Streamline/Licenses/"
+    "${ROOT_DIR}/package/F4SE/Plugins/Streamline/third-party/"
   COMMAND "${CMAKE_COMMAND}" -E remove_directory
     "${ROOT_DIR}/package/PrismaUI_F4/views/FO4VR-Community-Shaders"
   COMMAND "${CMAKE_COMMAND}" -E rm -f
@@ -2730,8 +2734,10 @@ if(POST_BUILD_COPY_PLUGIN)
         "${copy_path}/F4SE/Plugins"
       COMMAND "${CMAKE_COMMAND}" -E make_directory
         "${copy_path}/F4SE/Plugins/Streamline"
-      COMMAND "${CMAKE_COMMAND}" -E make_directory
+      COMMAND "${CMAKE_COMMAND}" -E remove_directory
         "${copy_path}/F4SE/Plugins/Streamline/Licenses"
+      COMMAND "${CMAKE_COMMAND}" -E make_directory
+        "${copy_path}/F4SE/Plugins/Streamline/third-party"
       COMMAND "${CMAKE_COMMAND}" -E copy
         "$<TARGET_FILE:${PROJECT_NAME}>"
         "${copy_path}/F4SE/Plugins/"
@@ -2743,7 +2749,7 @@ if(POST_BUILD_COPY_PLUGIN)
         "${copy_path}/F4SE/Plugins/Streamline/"
       COMMAND "${CMAKE_COMMAND}" -E copy_if_different
         ${STREAMLINE_LICENSE_FILES}
-        "${copy_path}/F4SE/Plugins/Streamline/Licenses/"
+        "${copy_path}/F4SE/Plugins/Streamline/third-party/"
       COMMAND "${CMAKE_COMMAND}" -E remove_directory
         "${copy_path}/PrismaUI_F4/views/FO4VR-Community-Shaders"
       COMMAND "${CMAKE_COMMAND}" -E rm -f
